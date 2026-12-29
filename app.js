@@ -53,7 +53,7 @@ async function ask(s){
  const recent=s.chat.slice(-12),withPics=recent.findLast(m=>m.images),c=new AbortController(),timer=setTimeout(()=>c.abort(),90000);
  try{
   const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
-   body:JSON.stringify({generationConfig:{thinkingConfig:{thinkingLevel:['Crítico','Análise de continuidade','Revisão de capítulos'].includes(mode)?'medium':'low'}},systemInstruction:{parts:[{text:`${BASE}\nModo ${mode}: ${MODES[mode]}\n\nREGISTROS:\n${context(s,users)}`}]},contents:recent.map(m=>({role:m.role,parts:[{text:m.text},...(m===withPics?m.images.map(data=>({inlineData:{mimeType:'image/jpeg',data}})):[])]}))})});
+   body:JSON.stringify({generationConfig:{thinkingConfig:{thinkingLevel:['Crítico','Análise de continuidade','Revisão de capítulos','Planejamento de arcos','Criação de cenas'].includes(mode)?'medium':'low'}},systemInstruction:{parts:[{text:`${BASE}\nModo ${mode}: ${MODES[mode]}\n\nREGISTROS:\n${context(s,users)}`}]},contents:recent.map(m=>({role:m.role,parts:[{text:m.text},...(m===withPics?m.images.map(data=>({inlineData:{mimeType:'image/jpeg',data}})):[])]}))})});
   const d=await res.json().catch(()=>({}));
   if(!res.ok){const m={400:'Pedido ou chave inválida.',401:'Falha de autenticação.',403:'Chave sem permissão.',404:'Modelo indisponível: troque em Ajustes.',429:'Limite gratuito atingido. Espere e tente de novo.'}[res.status]||'API indisponível.';throw Error(`${m} (${res.status}) ${d.error?.message||''}`)}
   const text=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
