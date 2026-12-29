@@ -92,7 +92,7 @@ function chat(){
  const last=cur.chat.at(-1);
  const file=h('input',{type:'file',accept:'image/*',multiple:true,onchange:async()=>{const l=[...file.files];if(pics.length+l.length>6)return alert('No máximo 6 imagens.');try{for(const f of l)pics.push(await shrink(f));render()}catch{alert('Não consegui abrir a imagem.')}}});
  return[select(Object.fromEntries(Object.keys(MODES).map(k=>[k,k])),mode,v=>mode=v),
-  cur.chat.map(m=>h('div',{className:'msg '+m.role},m.text,thumbs(m.images),m.role==='model'?h('div',{className:'row'},
+  cur.chat.map(m=>h('div',{className:'msg '+m.role},m.text.replaceAll('**',''),thumbs(m.images),m.role==='model'?h('div',{className:'row'},
    btn('Copiar',()=>navigator.clipboard.writeText(m.text).catch(()=>alert('Não foi possível copiar.'))),
    btn('Salvar como sugestão',async()=>{cur.records.push({id:uid(),type:'nota',status:'sugestao',fields:{Nome:m.text.slice(0,40),Texto:m.text}});await save();alert('Aprove ou rejeite em Memória.')})):'')),
   busy===cur.id?h('p',{textContent:'Layka está escrevendo…'}):'',
