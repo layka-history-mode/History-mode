@@ -37,4 +37,16 @@ img{border-radius:8px}
 <div class="bar"><button aria-label="Abrir menu" onclick="menu.showModal()">☰</button><h1 aria-label="Layka">Lᴀʏᴋᴀ</h1></div>
 <dialog id="menu" onclick="if(event.target===this)this.close()"><nav id="nav" onclick="if(event.target!==this)menu.close()"></nav><p>História</p><div id="top" onchange="menu.close()"></div></dialog>
 <main id="main">Carregando…</main>
+<script>
+const f0=fetch;
+window.fetch=async(u,o)=>{
+ const r=await f0(u,o);
+ if(r.status===503&&String(u).includes('generativelanguage'))
+  for(const m of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash']){
+   const x=await f0(u.replace(/models\/[^:]+/,'models/'+m),o);
+   if(x.ok)return x;
+  }
+ return r;
+};
+</script>
 <script src="app.js?v=7"></script></body></html>
