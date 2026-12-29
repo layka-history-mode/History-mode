@@ -47,13 +47,23 @@ img{border-radius:8px}
 <div id="abre" aria-hidden="true"><b>L</b><span>ᴀʏᴋᴀ</span></div>
 
 <div class="bar"><button aria-label="Abrir menu" onclick="menu.showModal()">☰</button><h1 aria-label="Layka">Lᴀʏᴋᴀ</h1></div>
-<dialog id="menu" onclick="if(event.target===this)this.close()"><nav id="nav" onclick="if(event.target!==this)menu.close()"></nav><p>História</p><div id="top" onchange="menu.close()"></div></dialog>
+<dialog id="menu" onclick="if(event.target===this)this.close()"><nav id="nav" onclick="if(event.target!==this)menu.close()"></nav><button id="ajuda" onclick="menu.close();bv.showModal()">Ajuda e privacidade</button><p>História</p><div id="top" onchange="menu.close()"></div></dialog>
+<!--bv-->
+<dialog id="bv" style="margin:auto;height:auto;max-height:90dvh;width:92vw;max-width:420px;border-radius:16px">
+<h2 style="color:#f0c66b;margin:0">Oi, eu sou a Layka, sua parceira de histórias!</h2>
+<p>Sou uma IA que ajuda você a criar e desenvolver histórias, personagens, arcos, cenas, diálogos e universos. Também reviso capítulos, procuro contradições e ajudo a destravar ideias. Dou opiniões sinceras, mas quem decide o rumo da história é você.</p>
+<p><b>Para ativar a IA</b> (18 anos ou mais):<br>1. Abra <a style="color:#f0c66b" href="https://aistudio.google.com/api-keys" target="_blank">aistudio.google.com</a><br>2. Crie sua chave de API<br>3. No menu ☰, abra Ajustes, cole a chave e salve<br>Nunca compartilhe sua chave.</p>
+<p><b>Privacidade:</b> perguntas, registros da história e imagens são enviados ao Google. No plano gratuito, podem ser usados para melhorar os produtos dele. Não envie dados pessoais.</p>
+<p><b>Backup:</b> suas histórias ficam só neste aparelho. Exporte em Ajustes com frequência.</p>
+<button class="go" onclick="try{localStorage.setItem('layka-bv-dev','1')}catch(e){}bv.close()">Entendi</button></dialog>
+<script>setTimeout(()=>{try{if(!localStorage.getItem('layka-bv-dev'))bv.showModal()}catch(e){bv.showModal()}},2600)</script>
+<!--/bv-->
 <main id="main">Carregando…</main>
 <script>
 const f0=fetch;
 window.fetch=async(u,o)=>{
  const r=await f0(u,o);
- if(r.status===503&&String(u).includes('generativelanguage'))
+ if([429,503].includes(r.status)&&String(u).includes('generativelanguage'))
   for(const m of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash']){
    const x=await f0(u.replace(/models\/[^:]+/,'models/'+m),o);
    if(x.ok)return x;
@@ -62,4 +72,16 @@ window.fetch=async(u,o)=>{
 };
 </script>
 <script src="app.js?v=11"></script><b id="selo-dev" style="position:fixed;top:4px;right:8px;z-index:6;color:#ff6b6b;font-size:11px">DEV</b>
+<style>/*suave*/
+#menu{translate:-100% 0;transition:translate .3s ease,display .3s allow-discrete,overlay .3s allow-discrete}
+#menu[open]{translate:0 0}
+#menu::backdrop{opacity:0;transition:opacity .3s,display .3s allow-discrete,overlay .3s allow-discrete}
+#menu[open]::backdrop{opacity:1}
+@starting-style{#menu[open]{translate:-100% 0}#menu[open]::backdrop{opacity:0}}
+#abre b{animation:surge .7s cubic-bezier(.2,.7,.2,1) both,anda .9s .7s cubic-bezier(.4,0,.2,1) both}
+#abre span{max-width:none;clip-path:inset(0 100% 0 0);animation:escreve .9s .7s cubic-bezier(.4,0,.2,1) both,anda .9s .7s cubic-bezier(.4,0,.2,1) both}
+@keyframes escreve{to{clip-path:inset(0 0 0 0)}}
+@keyframes anda{from{translate:1.15em 0}}
+</style>
+<style>main>select{position:sticky;top:-6px;z-index:5;box-shadow:0 0 0 8px #0f1117}</style>
 </body></html>
