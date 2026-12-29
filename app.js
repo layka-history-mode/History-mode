@@ -98,8 +98,7 @@ function chat(){
   busy===cur.id?h('p',{textContent:'Layka está escrevendo…'}):'',
   error?h('p',{className:'err',textContent:error}):'',
   !busy&&last?.role==='user'?btn('Tentar novamente',generate):'',
-  thumbs(pics),pics.length?btn('Remover imagens',()=>{pics=[];render()}):'',h('label',{textContent:'Anexar páginas (até 6)'}),file,
-  box,h('div',{className:'row'},btn('Enviar',send,'go'),btn('Limpar conversa',async()=>{if(!busy&&confirm('Apagar a conversa desta história?')){cur.chat=[];error='';await save();render()}}))]}
+  thumbs(pics),pics.length?btn('Remover imagens',()=>{pics=[];render()}):'',(file.hidden=true,h('div',{className:'composer'},btn('+',()=>file.click(),'mais'),box,btn('➤',send,'go'))),file,h('div',{className:'row'},btn('Limpar conversa',async()=>{if(!busy&&confirm('Apagar a conversa desta história?')){cur.chat=[];error='';await save();render()}}))]}
 
 function backup(){
  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify({app:'history-mode',version:1,stories})],{type:'application/json'})),download:`history-mode-${new Date().toISOString().slice(0,10)}.json`});
