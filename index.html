@@ -36,6 +36,16 @@ img{border-radius:8px}
 .composer button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px}
 .composer .mais{font-size:28px;border:0;background:#2b3040}
 </style></head><body>
+<style>
+#abre{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#0f1117;color:#f0c66b;font:700 72px/1 system-ui,sans-serif;animation:some .4s 2.2s forwards}
+#abre b{animation:surge .7s both}
+#abre span{display:inline-block;overflow:hidden;white-space:nowrap;max-width:0;animation:escreve .9s .8s steps(4) forwards}
+@keyframes surge{from{opacity:0;transform:scale(.4)}}
+@keyframes escreve{to{max-width:4em}}
+@keyframes some{to{opacity:0;visibility:hidden}}
+</style>
+<div id="abre" aria-hidden="true"><b>L</b><span>ᴀʏᴋᴀ</span></div>
+
 <div class="bar"><button aria-label="Abrir menu" onclick="menu.showModal()">☰</button><h1 aria-label="Layka">Lᴀʏᴋᴀ</h1></div>
 <dialog id="menu" onclick="if(event.target===this)this.close()"><nav id="nav" onclick="if(event.target!==this)menu.close()"></nav><p>História</p><div id="top" onchange="menu.close()"></div></dialog>
 <main id="main">Carregando…</main>
