@@ -1,21 +1,24 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f1117">
-<title>Layka · History Mode</title>
+<meta name="theme-color" content="#171a23">
+<title>Layka</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0f1117;color:#eceef3;font:15px/1.55 system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
-header,.row,nav{display:flex;gap:6px;flex-wrap:wrap}
-header{padding:12px;background:#171a23;border-bottom:1px solid #282c39}
-header::before{content:"Layka · History Mode";flex-basis:100%;font-size:18px;font-weight:700;color:#f0c66b}
-header select{flex-basis:100%;min-width:0}
-header button{flex:1;font-size:13px;padding:7px}
+.bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:8px;background:#171a23;border-bottom:1px solid #282c39}
+.bar h1{margin:0;text-align:center;font-size:20px;color:#f0c66b;letter-spacing:1px}
 main{flex:1;overflow:auto;padding:14px}
-nav{flex-wrap:nowrap;gap:2px;padding:6px 4px;background:#171a23;border-top:1px solid #282c39}
 button,select,input,textarea{font:inherit;color:inherit;background:#1e222e;border:1px solid #303547;border-radius:10px;padding:10px 12px}
-nav button{flex:1 auto;font-size:11px;padding:10px 2px;border:0;background:none;color:#9aa1b5}
+.bar button{border:0;background:none;font-size:22px;padding:4px}
+dialog{margin:0;height:100dvh;max-height:100dvh;width:280px;max-width:85vw;border:0;border-right:1px solid #282c39;padding:16px;background:#171a23;color:inherit}
+dialog::backdrop{background:#0009}
+nav{display:flex;flex-direction:column;gap:4px;margin-bottom:20px}
+nav button{text-align:left;border:0;background:none}
 nav button.on{background:#2b2a27;color:#f0c66b;font-weight:700}
+#top,.row{display:flex;gap:6px;flex-wrap:wrap}
+#top select{width:100%}
+#top button{flex:1;font-size:13px;padding:7px}
 button.go{background:#f0c66b;border-color:#f0c66b;color:#17130a;font-weight:700}
 textarea,input,main>select{width:100%;margin:4px 0 12px}
 :focus-visible{outline:2px solid #f0c66b}
@@ -25,5 +28,7 @@ textarea,input,main>select{width:100%;margin:4px 0 12px}
 img{border-radius:8px}
 .err{color:#ff9d8a}
 </style></head><body>
-<header id="top"></header><main id="main">Carregando…</main><nav id="nav"></nav>
-<script src="app.js?v=5"></script></body></html>
+<div class="bar"><button aria-label="Abrir menu" onclick="menu.showModal()">☰</button><h1>Layka</h1></div>
+<dialog id="menu" onclick="if(event.target===this)this.close()"><nav id="nav" onclick="if(event.target!==this)menu.close()"></nav><p>História</p><div id="top" onchange="menu.close()"></div></dialog>
+<main id="main">Carregando…</main>
+<script src="app.js?v=6"></script></body></html>
