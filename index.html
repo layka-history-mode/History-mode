@@ -113,14 +113,26 @@ let ouvindo=null,espera=null;
 let audio=null,avisou=false;
 function reserva(t){speechSynthesis.cancel();
 for(const f of t.match(/[^.!?\n]+[.!?]*/g)||[]){const u=new SpeechSynthesisUtterance(f);u.lang='pt-BR';speechSynthesis.speak(u)}}
+let ctx=null;
 async function falar(t){t=t.replace(/[*#_`<>]/g,'').slice(0,1500);
-try{const r=await (typeof f0==='function'?f0:fetch)('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+const eu={parado:false,fim:Infinity,fontes:[],get paused(){return this.parado||!!ctx&&ctx.currentTime>=this.fim},pause(){this.parado=true;this.fontes.forEach(f=>f.stop())}};audio=eu;
+try{const r=await (typeof f0==='function'?f0:fetch)('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
 body:JSON.stringify({contents:[{role:'user',parts:[{text:t,speech_metadata:{style:'warm, friendly, natural conversation in Brazilian Portuguese'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Sulafat'}}}})});
 if(!r.ok)throw Error(r.status);
-const d=(await r.json()).candidates[0].content.parts[0].inlineData.data;
-audio=new Audio('data:audio/wav;base64,'+d);await audio.play()}
-catch(e){if(!avisou){avisou=true;alert('Voz do Gemini indisponível ('+e.message+'). Vou usar a do celular.')}reserva(t)}}
+ctx=ctx||new AudioContext();const le=r.body.getReader(),dec=new TextDecoder();let resto='',quando=0;
+for(;;){const{done,value}=await le.read();if(eu.parado)return;
+resto+=done?'\n':dec.decode(value,{stream:true});const linhas=resto.split('\n');resto=linhas.pop();
+for(const l of linhas){if(!l.startsWith('data:'))continue;
+const d=JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;if(!d)continue;
+let b=atob(d);if(b.startsWith('RIFF'))b=b.slice(44);
+const n=b.length>>1;if(!n)continue;const buf=ctx.createBuffer(1,n,24000),c=buf.getChannelData(0);
+for(let i=0;i<n;i++){const v=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;c[i]=(v>32767?v-65536:v)/32768}
+const s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);quando=Math.max(quando,ctx.currentTime+.1);s.start(quando);quando+=buf.duration;eu.fontes.push(s)}
+if(done)break}
+if(!eu.fontes.length)throw Error('sem áudio');eu.fim=quando}
+catch(e){eu.parado=true;if(!avisou){avisou=true;alert('Voz do Gemini indisponível ('+e.message+'). Vou usar a do celular.')}reserva(t)}}
 function ouvir(b){
+ctx=ctx||new AudioContext();ctx.resume();
 if(audio&&!audio.paused){audio.pause();return}
 if(speechSynthesis.speaking){speechSynthesis.cancel();return}
 if(ouvindo){ouvindo.stop();return}
