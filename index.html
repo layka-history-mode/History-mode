@@ -106,4 +106,28 @@ x.globalAlpha=Math.max(p.vida,0);x.fillStyle=p.cor;x.beginPath();x.arc(p.x,p.y,2
 if(t-ini<4200)requestAnimationFrame(quadro)})(ini)})();
 </script>
 <!--/fogos-->
+<!--voz-->
+<script>
+(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||!window.speechSynthesis)return;
+let ouvindo=null,espera=null;
+function falar(t){speechSynthesis.cancel();
+for(const f of t.replace(/[*#_`]/g,'').match(/[^.!?\n]+[.!?]*/g)||[]){const u=new SpeechSynthesisUtterance(f);u.lang='pt-BR';speechSynthesis.speak(u)}}
+function ouvir(b){
+if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+if(ouvindo){ouvindo.stop();return}
+if(busy)return;
+speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+const r=ouvindo=new R();r.lang='pt-BR';b.textContent='🔴';
+r.onresult=e=>{const c=document.querySelector('.composer textarea');if(!c)return;
+c.value=(c.value+' '+e.results[0][0].transcript).trim();c.dispatchEvent(new Event('input'));
+espera=cur;document.querySelector('.composer .go').click()};
+r.onerror=e=>{if(e.error!=='aborted')alert(e.error==='not-allowed'?'Permita o microfone para este site.':'Não consegui ouvir ('+e.error+').')};
+r.onend=()=>{ouvindo=null;b.textContent='🎤'};r.start()}
+new MutationObserver(()=>{
+const c=document.querySelector('.composer');
+if(c&&!c.querySelector('.mic')){const b=document.createElement('button');b.className='mic';b.textContent='🎤';b.setAttribute('aria-label','Falar');b.onclick=()=>ouvir(b);c.insertBefore(b,c.querySelector('.go'))}
+if(espera&&espera===cur&&!busy){const m=cur.chat.at(-1);if(m&&m.role==='model'){espera=null;falar(m.text)}}
+}).observe(main,{childList:true})})();
+</script>
+<!--/voz-->
 </body></html>
